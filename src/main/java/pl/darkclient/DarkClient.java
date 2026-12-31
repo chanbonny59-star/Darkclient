@@ -19,6 +19,9 @@ public class DarkClient implements ClientModInitializer {
     public static boolean autoSprint = false, zoom = false, coordinatesHud = false;
     public static boolean killAura = false, aimAssist = false, autoClicker = false, triggerBot = false;
     public static boolean speed = false, noFall = false, fullbright = false;
+    public static boolean marketAutoBuy = false;
+    public static long marketMaxPrice = 1000;
+    public static String marketItemFilter = "bell";
     public static double reachDistance = 5.0, flySpeed = 0.6, boatSpeed = 0.8;
     public static double auraRange = 4.0, speedMultiplier = 1.35;
     private static KeyBinding menuKey;
@@ -58,6 +61,7 @@ public class DarkClient implements ClientModInitializer {
         if (auraDelay > 0) auraDelay--;
 
         if (autoTotem) AutoTotem.tick(client);
+        MarketAutomation.tick(client);
         if (autoSprint && client.options.forwardKey.isPressed() && !client.options.sneakKey.isPressed()
                 && !player.isUsingItem()) player.setSprinting(true);
 
