@@ -1,7 +1,0 @@
-{
-  "required": true,
-  "package": "pl.darkclient.mixin",
-  "compatibilityLevel": "JAVA_21",
-  "client": ["ReachMixin"],
-  "injectors": { "defaultRequire": 1 }
-}
