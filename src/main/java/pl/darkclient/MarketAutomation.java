@@ -101,7 +101,8 @@ public final class MarketAutomation {
         if (cooldown > 0) return;
 
         var handler = client.player.currentScreenHandler;
-        int confirmationSlot = -1, listingSlot = -1, nextPageSlot = -1, sortSlot = -1;\n        boolean newestSelected = false;
+        int confirmationSlot = -1, listingSlot = -1, nextPageSlot = -1, sortSlot = -1;
+        boolean newestSelected = false;
         String candidateItem = "";
         boolean confirmationGui = false;
 
