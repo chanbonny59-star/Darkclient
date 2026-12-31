@@ -3,14 +3,13 @@
   "id": "darkclient",
   "version": "${version}",
   "name": "DarkClient",
-  "description": "Client-side utility modules and configurable menu for Fabric.",
+  "description": "Client-side utility modules and configurable menu for Fabric 1.21.4.",
   "authors": ["DarkClient"],
   "environment": "client",
-  "mixins": ["darkclient.mixins.json"],
   "entrypoints": { "client": ["pl.darkclient.DarkClient"] },
   "depends": {
-    "fabricloader": ">=0.16.5",
-    "minecraft": ">=1.21",
+    "fabricloader": ">=0.16.10",
+    "minecraft": "1.21.4",
     "java": ">=21",
     "fabric-api": "*"
   }
