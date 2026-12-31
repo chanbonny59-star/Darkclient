@@ -55,6 +55,7 @@ public class DarkClient implements ClientModInitializer {
             return;
         }
         ClientPlayerEntity player = client.player;
+        if (auraDelay > 0) auraDelay--;
 
         if (autoTotem) AutoTotem.tick(client);
         if (autoSprint && client.options.forwardKey.isPressed() && !client.options.sneakKey.isPressed()
@@ -115,7 +116,7 @@ public class DarkClient implements ClientModInitializer {
         }
 
         if (aimAssist) aimAtNearestPlayer(client, player);
-        if (killAura && auraDelay-- <= 0) {
+        if (killAura && auraDelay <= 0) {
             PlayerEntity target = nearestPlayer(client, player, auraRange);
             if (target != null) {
                 client.interactionManager.attackEntity(player, target);
