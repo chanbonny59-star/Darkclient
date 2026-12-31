@@ -134,7 +134,6 @@ public final class MarketAutomation {
             status = "PURCHASE CONFIRMED: " + pendingItem;
             listingPending = false;
             pendingSellPrice = DarkClient.marketSellPrice;
-            inventoryCountBefore = countInventory(client, pendingItem);
             sellDelay = 25;
             return;
         }
