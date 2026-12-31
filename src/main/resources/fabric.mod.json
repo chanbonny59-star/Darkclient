@@ -6,6 +6,7 @@
   "description": "Client-side utility modules and configurable menu for Fabric.",
   "authors": ["DarkClient"],
   "environment": "client",
+  "mixins": ["darkclient.mixins.json"],
   "entrypoints": { "client": ["pl.darkclient.DarkClient"] },
   "depends": {
     "fabricloader": ">=0.16.5",
