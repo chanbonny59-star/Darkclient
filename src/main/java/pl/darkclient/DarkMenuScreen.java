@@ -7,14 +7,14 @@ import net.minecraft.text.Text;
 
 public class DarkMenuScreen extends Screen {
     private static final int PANEL_W = 430;
-    private static final int PANEL_H = 286;
+    private static final int PANEL_H = 350;
 
     public DarkMenuScreen() { super(Text.literal("DarkClient")); }
 
     @Override protected void init() {
         int left = width / 2 - 199;
         int right = left + 204;
-        int top = height / 2 - 94;
+        int top = height / 2 - 155;
         int row = 25;
 
         addDrawableChild(toggle("Auto Totem", () -> DarkClient.autoTotem, v -> DarkClient.autoTotem = v, left, top));
@@ -35,6 +35,21 @@ public class DarkMenuScreen extends Screen {
         addDrawableChild(toggle("Fullbright", () -> DarkClient.fullbright, v -> DarkClient.fullbright = v, right, top + row * 6));
         addDrawableChild(toggle("Zoom", () -> DarkClient.zoom, v -> DarkClient.zoom = v, left, top + row * 7));
         addDrawableChild(toggle("Coordinates HUD", () -> DarkClient.coordinatesHud, v -> DarkClient.coordinatesHud = v, right, top + row * 7));
+        addDrawableChild(toggle("Market AutoBuy", () -> DarkClient.marketAutoBuy,
+            v -> DarkClient.marketAutoBuy = v, left, top + row * 8));
+        addDrawableChild(valueButton("Market max $", () -> DarkClient.marketMaxPrice, 100, 100000, 100,
+            v -> DarkClient.marketMaxPrice = (long) v, right, top + row * 8));
+        addDrawableChild(filterButton(left, top + row * 9));
+    }
+
+    private ButtonWidget filterButton(int x, int y) {
+        String[] filters = {"bell", "diamond", "netherite", "totem", "elytra", "any"};
+        return ButtonWidget.builder(Text.literal("Market item: " + DarkClient.marketItemFilter), b -> {
+            int index = 0;
+            for (int i = 0; i < filters.length; i++) if (filters[i].equals(DarkClient.marketItemFilter)) index = i;
+            DarkClient.marketItemFilter = filters[(index + 1) % filters.length];
+            b.setMessage(Text.literal("Market item: " + DarkClient.marketItemFilter));
+        }).dimensions(x, y, 194, 20).build();
     }
 
     private ButtonWidget toggle(String name, java.util.function.BooleanSupplier get,
@@ -72,7 +87,7 @@ public class DarkMenuScreen extends Screen {
         context.fill(x, y, x + PANEL_W, y + PANEL_H, 0xF010111A);
         context.fill(x, y, x + PANEL_W, y + 3, 0xFF985BFF);
         context.drawText(textRenderer, "DARKCLIENT", x + 17, y + 13, 0xFFF7F2FF, false);
-        context.drawText(textRenderer, "COMBAT  /  MOVEMENT  /  PLAYER  /  VISUALS", x + 17, y + 29, 0xFF9B96AA, false);
+        context.drawText(textRenderer, "COMBAT  /  MOVEMENT  /  PLAYER  /  VISUALS  /  MARKET", x + 17, y + 29, 0xFF9B96AA, false);
         context.fill(x + 16, y + 43, x + PANEL_W - 16, y + 44, 0xFF34303F);
         super.render(context, mouseX, mouseY, delta);
         context.drawCenteredTextWithShadow(textRenderer, "U  CLOSE     •     FABRIC 1.21.4", width / 2, y + PANEL_H - 15, 0xFFAAA2B8);
