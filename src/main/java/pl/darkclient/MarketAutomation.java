@@ -18,6 +18,9 @@ public final class MarketAutomation {
     private static long lastClickAt;
     private static boolean commandSent, listingPending;
     private static String pendingItem = "";
+    private static long pendingSellPrice;
+    private static int inventoryCountBefore = -1;
+    private static int sellDelay = -1;
 
     private MarketAutomation() {}
 
@@ -42,7 +45,7 @@ public final class MarketAutomation {
         currentPage = 0; totalPages = 0; scannedPages = 0;
         cooldown = 25; lastClickedSlot = -1; lastPage = -1;
         lastClickAt = System.currentTimeMillis();
-        commandSent = false; listingPending = false; pendingItem = "";
+        commandSent = false; listingPending = false; pendingItem = ""; sellDelay = -1;
     }
 
     public static void tick(MinecraftClient client) {
@@ -52,6 +55,17 @@ public final class MarketAutomation {
             return;
         }
         if (cooldown > 0) cooldown--;
+        if (sellDelay >= 0) {
+            if (sellDelay > 0) sellDelay--;
+            else {
+                int count = countInventory(client, pendingItem);
+                if (count > inventoryCountBefore && pendingSellPrice > 0) {
+                    client.getNetworkHandler().sendChatCommand("wystaw 1 " + pendingSellPrice);
+                    status = "LIST COMMAND SENT: " + pendingItem + " $" + pendingSellPrice;
+                } else status = "BOUGHT ITEM NOT VERIFIED IN INVENTORY - NOT LISTED";
+                sellDelay = -1;
+            }
+        }
         if (client.currentScreen == null) {
             if (!commandSent) {
                 client.getNetworkHandler().sendChatCommand("rynek");
@@ -119,6 +133,9 @@ public final class MarketAutomation {
             cooldown = 35;
             status = "PURCHASE CONFIRMED: " + pendingItem;
             listingPending = false;
+            pendingSellPrice = DarkClient.marketSellPrice;
+            inventoryCountBefore = countInventory(client, pendingItem);
+            sellDelay = 25;
             return;
         }
         if (confirmationGui) {
@@ -127,6 +144,8 @@ public final class MarketAutomation {
         }
         if (listingSlot >= 0 && now - lastClickAt > 800) {
             pendingItem = candidateItem;
+            pendingSellPrice = DarkClient.marketSellPrice;
+            inventoryCountBefore = countInventory(client, pendingItem);
             listingPending = true;
             client.interactionManager.clickSlot(handler.syncId, listingSlot, 0,
                     net.minecraft.screen.slot.SlotActionType.PICKUP, client.player);
@@ -144,6 +163,17 @@ public final class MarketAutomation {
             return;
         }
         if (nextPageSlot < 0) status = "NEXT PAGE BUTTON NOT FOUND - " + currentPage + "/" + totalPages;
+    }
+
+    private static int countInventory(MinecraftClient client, String itemName) {
+        if (client.player == null) return 0;
+        int count = 0;
+        String target = normalize(itemName);
+        for (ItemStack stack : client.player.getInventory().main) {
+            if (!stack.isEmpty() && normalize(stack.getName().getString()).equals(target))
+                count += stack.getCount();
+        }
+        return count;
     }
 
     private static String filter() {
