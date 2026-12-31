@@ -4,6 +4,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.text.Text;
 
 public class DarkMenuScreen extends Screen {
@@ -64,7 +65,8 @@ public class DarkMenuScreen extends Screen {
 
         addDrawableChild(ButtonWidget.builder(Text.literal(DarkClient.marketAutoBuy ? "STOP BOT" : "START AUTO BUY"), b -> {
             saveMarketFields();
-            DarkClient.marketAutoBuy = !DarkClient.marketAutoBuy;
+            if (DarkClient.marketAutoBuy) MarketAutomation.stop();
+            else MarketAutomation.start(MinecraftClient.getInstance());
             b.setMessage(Text.literal(DarkClient.marketAutoBuy ? "STOP BOT" : "START AUTO BUY"));
         }).dimensions(rx, top+72, fieldW, 24).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("SAVE SETTINGS"), b -> saveMarketFields())
