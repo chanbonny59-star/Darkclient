@@ -54,6 +54,7 @@ public final class MarketAutomation {
 
             if (!all.contains("kliknij lewym") || !all.contains("zakup")) continue;
             if (!DarkClient.marketItemFilter.isBlank()
+                    && !DarkClient.marketItemFilter.equalsIgnoreCase("any")
                     && !all.contains(DarkClient.marketItemFilter.toLowerCase(Locale.ROOT))) continue;
 
             long price = extractPrice(all);
