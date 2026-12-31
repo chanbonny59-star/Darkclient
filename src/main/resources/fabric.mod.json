@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "darkclient",
+  "version": "${version}",
+  "name": "DarkClient",
+  "description": "Client-side utility modules and configurable menu for Fabric.",
+  "authors": ["DarkClient"],
+  "environment": "client",
+  "entrypoints": { "client": ["pl.darkclient.DarkClient"] },
+  "depends": {
+    "fabricloader": ">=0.16.5",
+    "minecraft": ">=1.21",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
