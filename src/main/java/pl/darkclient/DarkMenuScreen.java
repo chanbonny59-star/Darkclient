@@ -107,7 +107,7 @@ public class DarkMenuScreen extends Screen {
             c.drawText(textRenderer,"BOT STATUS: " + MarketAutomation.status,x+28,y+214,0xFFB58AFF,false);
             c.drawText(textRenderer,"PAGE: " + MarketAutomation.currentPage + "/" + MarketAutomation.totalPages
                 + "   |   PAGES VISITED: " + MarketAutomation.scannedPages,x+28,y+230,0xFFAAA2B8,false);
-            c.drawText(textRenderer,"Sell price is saved as a target; auto-listing is not active yet.",x+28,y+246,0xFFFFC56B,false);
+            c.drawText(textRenderer,"Auto cycle: newest sort / first 10 pages / repeat.",x+28,y+246,0xFFFFC56B,false);
         }
         super.render(c,mx,my,delta);
         c.drawCenteredTextWithShadow(textRenderer,"U  CLOSE     •     FABRIC 1.21.4",width/2,y+PANEL_H-18,0xFFAAA2B8);
