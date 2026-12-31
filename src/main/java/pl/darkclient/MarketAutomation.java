@@ -23,6 +23,9 @@ public final class MarketAutomation {
     private static int sellDelay = -1;
     private static boolean cyclePending;
     private static int sortAttempts;
+    private static boolean pagePending;
+    private static int requestedPage;
+    private static long pageWaitStarted;
     private static final int PAGES_PER_CYCLE = 10;
 
     private MarketAutomation() {}
@@ -49,7 +52,7 @@ public final class MarketAutomation {
         cooldown = 25; lastClickedSlot = -1; lastPage = -1;
         lastClickAt = System.currentTimeMillis();
         commandSent = false; listingPending = false; pendingItem = ""; sellDelay = -1;
-        cyclePending = false; sortAttempts = 0;
+        cyclePending = false; sortAttempts = 0; pagePending = false; requestedPage = 0;
     }
 
     public static void tick(MinecraftClient client) {
@@ -111,7 +114,8 @@ public final class MarketAutomation {
             ItemStack stack = slot.getStack();
             String itemName = stack.getName().getString();
             String all = (itemName + " " + stack.getItem().toString() + " " + loreOf(stack)).toLowerCase(Locale.ROOT);
-            if (all.contains("następna strona") || all.contains("nastepna strona")) nextPageSlot = slot.id;
+            if (normalize(itemName).contains("nastepna strona")
+                    || normalize(loreOf(stack)).contains("nastepna strona")) nextPageSlot = slot.id;
             if (all.contains("sortowanie")) {
                 sortSlot = slot.id;
                 String lore = loreOf(stack).toLowerCase(Locale.ROOT);
@@ -147,6 +151,11 @@ public final class MarketAutomation {
             return;
         }
         if (sortSlot >= 0 && newestSelected) status = "SORT: NEWEST";
+        if (sortSlot >= 0 && !newestSelected && sortAttempts >= 5) {
+            status = "COULD NOT VERIFY NEWEST SORT - STOPPING";
+            stop();
+            return;
+        }
 
         if (confirmationSlot >= 0 && listingPending && now - lastClickAt > 800) {
             client.interactionManager.clickSlot(handler.syncId, confirmationSlot, 0,
@@ -175,7 +184,15 @@ public final class MarketAutomation {
             status = "MATCH: " + pendingItem + " - REVIEWING";
             return;
         }
-        if (nextPageSlot >= 0 && currentPage >= PAGES_PER_CYCLE && now - lastClickAt > 800) {
+        if (pagePending) {
+            if (now - pageWaitStarted < 2500) {
+                status = "WAITING FOR PAGE " + (requestedPage + 1);
+                return;
+            }
+            pagePending = false;
+            status = "PAGE CHANGE TIMEOUT - RETRYING";
+        }
+        if (nextPageSlot >= 0 && currentPage >= PAGES_PER_CYCLE && now - lastClickAt > 450) {
             client.player.closeHandledScreen();
             cyclePending = true;
             commandSent = false;
@@ -186,7 +203,7 @@ public final class MarketAutomation {
             status = "CYCLE COMPLETE - REOPENING MARKET";
             return;
         }
-        if (nextPageSlot >= 0 && now - lastClickAt > 800) {
+        if (nextPageSlot >= 0 && now - lastClickAt > 450) {
             client.interactionManager.clickSlot(handler.syncId, nextPageSlot, 0,
                     net.minecraft.screen.slot.SlotActionType.PICKUP, client.player);
             lastClickAt = now;
@@ -195,6 +212,22 @@ public final class MarketAutomation {
             return;
         }
         if (nextPageSlot < 0) status = "NEXT PAGE BUTTON NOT FOUND - " + currentPage + "/" + totalPages;
+    }
+
+    private static boolean isNewestSelected(ItemStack stack) {
+        LoreComponent lore = stack.get(DataComponentTypes.LORE);
+        if (lore == null) return false;
+        for (Text line : lore.lines()) {
+            String value = normalize(line.getString());
+            if (!value.contains("najnowsze")) continue;
+            String raw = line.getString().trim();
+            boolean marker = raw.startsWith("➤") || raw.startsWith("▶") || raw.startsWith(">");
+            var color = line.getStyle().getColor();
+            boolean highlighted = color != null && ((color.getRgb() & 0xFFFF00) == 0xFFFF00
+                    || (color.getRgb() & 0xFFFFFF) == 0xFFFF55);
+            if (marker || highlighted) return true;
+        }
+        return false;
     }
 
     private static int countInventory(MinecraftClient client, String itemName) {
