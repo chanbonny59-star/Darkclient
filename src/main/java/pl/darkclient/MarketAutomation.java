@@ -136,7 +136,7 @@ public final class MarketAutomation {
         }
 
         long now = System.currentTimeMillis();
-        if (sortSlot >= 0 && !newestSelected && sortAttempts < 5 && now - lastClickAt > 800) {
+        if (sortSlot >= 0 && !newestSelected && sortAttempts < 5 && now - lastClickAt > 450) {
             client.interactionManager.clickSlot(handler.syncId, sortSlot, 0,
                     net.minecraft.screen.slot.SlotActionType.PICKUP, client.player);
             lastClickAt = now;
@@ -170,7 +170,7 @@ public final class MarketAutomation {
             client.interactionManager.clickSlot(handler.syncId, listingSlot, 0,
                     net.minecraft.screen.slot.SlotActionType.PICKUP, client.player);
             lastClickAt = now;
-            cooldown = 18;
+            cooldown = 10;
             status = "MATCH: " + pendingItem + " - REVIEWING";
             return;
         }
@@ -189,7 +189,7 @@ public final class MarketAutomation {
             client.interactionManager.clickSlot(handler.syncId, nextPageSlot, 0,
                     net.minecraft.screen.slot.SlotActionType.PICKUP, client.player);
             lastClickAt = now;
-            cooldown = 22;
+            cooldown = 8;
             status = "NEXT PAGE " + currentPage + "/" + totalPages;
             return;
         }
