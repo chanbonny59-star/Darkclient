@@ -21,6 +21,9 @@ public final class MarketAutomation {
     private static long pendingSellPrice;
     private static int inventoryCountBefore = -1;
     private static int sellDelay = -1;
+    private static boolean cyclePending;
+    private static int sortAttempts;
+    private static final int PAGES_PER_CYCLE = 10;
 
     private MarketAutomation() {}
 
@@ -46,6 +49,7 @@ public final class MarketAutomation {
         cooldown = 25; lastClickedSlot = -1; lastPage = -1;
         lastClickAt = System.currentTimeMillis();
         commandSent = false; listingPending = false; pendingItem = ""; sellDelay = -1;
+        cyclePending = false; sortAttempts = 0;
     }
 
     public static void tick(MinecraftClient client) {
@@ -97,7 +101,7 @@ public final class MarketAutomation {
         if (cooldown > 0) return;
 
         var handler = client.player.currentScreenHandler;
-        int confirmationSlot = -1, listingSlot = -1, nextPageSlot = -1;
+        int confirmationSlot = -1, listingSlot = -1, nextPageSlot = -1, sortSlot = -1;\n        boolean newestSelected = false;
         String candidateItem = "";
         boolean confirmationGui = false;
 
@@ -107,6 +111,12 @@ public final class MarketAutomation {
             String itemName = stack.getName().getString();
             String all = (itemName + " " + stack.getItem().toString() + " " + loreOf(stack)).toLowerCase(Locale.ROOT);
             if (all.contains("następna strona") || all.contains("nastepna strona")) nextPageSlot = slot.id;
+            if (all.contains("sortowanie")) {
+                sortSlot = slot.id;
+                String lore = loreOf(stack).toLowerCase(Locale.ROOT);
+                newestSelected = lore.contains("najnowsze") && (lore.contains("➤ najnowsze")
+                        || lore.contains("▶ najnowsze") || lore.contains("> najnowsze"));
+            }
             if (all.contains("zakup produkt")) {
                 confirmationGui = true;
                 if (all.contains("kliknij lewym") && listingPending) confirmationSlot = slot.id;
@@ -126,6 +136,17 @@ public final class MarketAutomation {
         }
 
         long now = System.currentTimeMillis();
+        if (sortSlot >= 0 && !newestSelected && sortAttempts < 5 && now - lastClickAt > 800) {
+            client.interactionManager.clickSlot(handler.syncId, sortSlot, 0,
+                    net.minecraft.screen.slot.SlotActionType.PICKUP, client.player);
+            lastClickAt = now;
+            sortAttempts++;
+            cooldown = 12;
+            status = "SETTING SORT: NEWEST (" + sortAttempts + "/5)";
+            return;
+        }
+        if (sortSlot >= 0 && newestSelected) status = "SORT: NEWEST";
+
         if (confirmationSlot >= 0 && listingPending && now - lastClickAt > 800) {
             client.interactionManager.clickSlot(handler.syncId, confirmationSlot, 0,
                     net.minecraft.screen.slot.SlotActionType.PICKUP, client.player);
@@ -151,6 +172,17 @@ public final class MarketAutomation {
             lastClickAt = now;
             cooldown = 18;
             status = "MATCH: " + pendingItem + " - REVIEWING";
+            return;
+        }
+        if (nextPageSlot >= 0 && currentPage >= PAGES_PER_CYCLE && now - lastClickAt > 800) {
+            client.player.closeHandledScreen();
+            cyclePending = true;
+            commandSent = false;
+            lastPage = -1;
+            scannedPages = 0;
+            sortAttempts = 0;
+            cooldown = 40;
+            status = "CYCLE COMPLETE - REOPENING MARKET";
             return;
         }
         if (nextPageSlot >= 0 && now - lastClickAt > 800) {
